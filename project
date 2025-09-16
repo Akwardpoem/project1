@@ -1,0 +1,177 @@
+#для начала скопируй сюда интерфейс "Умных заметок" и проверь его работу
+#начни тут создавать приложение с умными заметками
+from PyQt5.QtCore import Qt
+from PyQt5.QtWidgets import QApplication, QWidget, QPushButton, QLabel, QListWidget, QLineEdit, QTextEdit, QInputDialog, QHBoxLayout, QVBoxLayout, QFormLayout
+
+def show_note():
+    name = Note_list.selectedItems()[0].text()
+    print(name)
+    for note in notes:
+        if note[0] == name:
+            field_text.setText(note[1])
+            tag_list.clear()
+            try:
+                tag_list.addItems(note[2])
+            except:
+                print('qwertyui')
+def add_note():
+    note_name, ok = QInputDialog.getText(main_win, 'Добавить заметку', 'Название заметки')
+    if note_name and ok != '':
+        note = list()
+        note = [note_name,'',[]]
+        notes.append(note)
+        Note_list.addItem(note[0])
+        tag_list.addItems(note[2])
+        print(notes)
+        with open(str(len(notes)-1)+'.txt','w') as file:
+            file.write(note[0]+'\n')
+def del_note():
+    note_name, ok = QInputDialog.getText(main_win, 'Удалить заметку', 'Название заметки')
+    if note_name != '' and ok:
+        del notes[note_name]
+        Note_list.clear()
+        Note_list.addItems(notes)
+def add_tag():
+    tag_name = tag_edit.text()
+    name = Note_list.selectedItems()[0].text()
+    for note in notes:
+        if note[0] == name:
+            note[2].append(tag_name)
+            tag_list.addItem(tag_name)
+'''def del_tag():
+    name = Note_list.selectedItems()[0].text()
+    tag_name, ok = QInputDialog.getText(main_win, 'Удалить тег', 'Название тега')
+    if tag_name != '' and ok:
+        notes[name]['теги'].remove(tag_name)
+        tag_list.clear()
+        tag_list.addItems(notes[name]['теги'])'''
+def saving_note():
+    if Note_list.selectedItems():
+        key = Note_list.selectedItems()[0].text()
+        i = 0
+        for note in notes:
+            if note[0] == key:
+                note[1] = field_text.toPlainText()
+                with open(str(i)+'.txt','w') as file:
+                    file.write(note[0]+'\n')
+                    file.write(note[1]+'\n')
+                    for tag in note[2]:
+                        file.write(tag + ' ')
+                    file.write('\n')
+            i += 1
+        print(notes)
+    else:
+        print('Заметка не выбрана')
+'''def search_note():
+    if tag_find.text() == 'Искать заметки по тегу':
+        tag_name, ok = QInputDialog.getText(main_win, 'Поиск по тегу', 'Название тега')
+        if tag_name != '' and ok:
+            finded_note = list()
+            for name in notes:
+                if tag_name in notes[name]['теги']:
+                    finded_note.append(name)
+            finded_note.sort()
+            Note_list.clear()
+            Note_list.addItems(finded_note)
+            tag_find.setText('Сбросить поиск')
+    else:
+        tag_find.setText('Искать заметки по тегу')
+        Note_list.clear()
+        Note_list.addItems(notes) '''
+
+app = QApplication([])
+
+notes = []
+
+"""Интерфейс приложения"""
+#Параметры окна приложения
+main_win = QWidget()
+main_win.setWindowTitle('Memory Card')
+main_win.resize(800,600)
+
+#Виджеты окна
+list_label = QLabel('Список заметок')
+Note_list = QListWidget()
+
+field_text = QTextEdit()
+#Ввод текста
+
+create_note = QPushButton('Cоздать заметку')
+create_note.clicked.connect(add_note)
+delete_note = QPushButton('Удалить заметку')
+delete_note.clicked.connect(del_note)
+save_note = QPushButton('Cохранить заметку')
+save_note.clicked.connect(saving_note)
+
+label2 = QLabel('Список тегов')
+tag_list = QListWidget()
+tag_edit = QLineEdit()
+tag_edit.setText('Введите тег...')
+tag_add = QPushButton('Добавить к заметке')
+tag_add.clicked.connect(add_tag)
+'''tag_delete = QPushButton('Открепить от заметки')
+tag_delete.clicked.connect(del_tag)
+tag_find = QPushButton('Искать заметки по тегу')
+tag_find.clicked.connect(search_note)'''
+
+
+Main_Layout = QHBoxLayout()
+Text_layout = QVBoxLayout()
+Func_layout = QVBoxLayout()
+Edit_layout = QHBoxLayout()
+Tag_layout = QHBoxLayout()
+
+Text_layout.addWidget(field_text,stretch=100)
+Func_layout.addWidget(list_label)
+Func_layout.addStretch(3)
+Func_layout.addWidget(Note_list,stretch=40)
+Func_layout.addStretch(6)
+
+Edit_layout.addWidget(create_note)
+Edit_layout.addWidget(delete_note)
+Func_layout.addLayout(Edit_layout,stretch=8)
+Func_layout.addStretch(12)
+Func_layout.addWidget(save_note)
+
+Func_layout.addStretch(10)
+Func_layout.addWidget(label2)
+Func_layout.addWidget(tag_list,stretch=40)
+Func_layout.addStretch(4)
+
+Func_layout.addWidget(tag_edit,stretch=8)
+Func_layout.addStretch(4)
+Tag_layout.addWidget(tag_add)
+'''Tag_layout.addWidget(tag_delete)'''
+Func_layout.addLayout(Tag_layout,stretch=8)
+Func_layout.addStretch(12)
+'''Func_layout.addWidget(tag_find)'''
+
+Main_Layout.addLayout(Text_layout)
+Main_Layout.addLayout(Func_layout)
+
+main_win.setLayout(Main_Layout)
+main_win.show()
+name = 0
+note = []
+while True:
+    file_name = str(name) + '.txt'
+    try:
+        with open(file_name,'r',encoding='utf-8') as file:
+            for line in file:
+                line = line.replace('\n','')
+                note.append(line)
+        
+        tags = note[2].split(' ')
+        note[2] = tags
+        notes.append(note)
+        note = []
+        name +=1
+    except IOError:
+        break
+print(notes)
+for note in notes:
+    Note_list.addItem(note[0])
+Note_list.itemClicked.connect(show_note)
+
+app.exec_()
+#затем запрограммируй демо-версию функционала
